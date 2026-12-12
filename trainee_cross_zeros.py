@@ -1,6 +1,71 @@
 
 class HrestyNoliki():
 
+
+    class Player():
+
+
+        def __init__(self, symbol: str = '@'):
+            self.symbol = symbol
+
+
+        def player_move(self, board: "HrestyNoliki"):
+            raise NotImplementedError
+
+        
+    class HumanPlayer(Player):
+
+
+        def player_move(self, board: "HrestyNoliki"):
+                enter = '_' * 50
+                
+                print(  f'{enter}                         \n'
+                        f'                                \n'
+                        f'|----Make your gap "{self.symbol}"----|\n')
+                
+                while True:
+                    try:
+                        try:
+                            x = int(input("|----Input coordinat row: "))
+                            if x < 0 or x > board.size - 1: 
+                                raise IndexError
+                        except ValueError: 
+                            print(f"!!! There must be int:) !!! \n")
+                            continue  
+                        except IndexError:
+                            print(f"!!! You can choose only 0-{board.size-1} !!! \n")
+                            continue  
+                            
+                        try:
+                            y = int(input("|----Input coordinat col: "))
+                            if y < 0 or y > board.size - 1: 
+                                raise IndexError
+                        except ValueError: 
+                            print(f"!!! There must be int:) !!! \n")
+                            continue  
+                        except IndexError:
+                            print(f"!!! You can choose only 0-{board.size-1} !!! \n")
+                            continue  
+                        
+                        if not board.is_free(x, y):
+                            raise ValueError
+                        
+                        break
+        
+                    except ValueError:
+                        print('!!! You can`t do this move (cell occupied) !!!\n')
+        
+                print(f'{enter} \n')
+
+                return x, y  
+        
+        
+    class AIPlayer(Player):
+        def player_move(self, board: "HrestyNoliki"):
+            ...
+        ...
+
+
     def __init__(self, 
                  matrix: list | None = None, 
                  size  : int  | None = None):
@@ -35,10 +100,11 @@ class HrestyNoliki():
                            ['*', '*', '*'],
                            ['*', '*', '*']]
             self.size   = 3
-            
-    def display(self):
-        for i in self.matrix:
-            print(' | '.join(i))
+
+
+    def __str__(self):
+        return '\n'.join([' | '.join(row) for row in self.matrix])
+
 
     def check_winner(self):
         for row in self.matrix:
@@ -66,67 +132,39 @@ class HrestyNoliki():
                 return symbol
 
         return None
-    
-    def player_move(self, symb):
-        enter = '_' * 50
-        
-        print(  f'{enter}                         \n'
-                f'                                \n'
-                f'|----Make your gap "{symb}"----|\n')
-        
-        while True:
-            try:
-                try:
-                    x = int(input("|----Input coordinat row: "))
-                    if x < 0 or x > self.size - 1: 
-                        raise IndexError
-                except ValueError: 
-                    print(f"!!! There must be int:) !!! \n")
-                    continue  
-                except IndexError:
-                    print(f"!!! You can choose only 0-{self.size-1} !!! \n")
-                    continue  
-                    
-                try:
-                    y = int(input("|----Input coordinat col: "))
-                    if y < 0 or y > self.size - 1: 
-                        raise IndexError
-                except ValueError: 
-                    print(f"!!! There must be int:) !!! \n")
-                    continue  
-                except IndexError:
-                    print(f"!!! You can choose only 0-{self.size-1} !!! \n")
-                    continue  
-                
-                if self.matrix[x][y] != '*':
-                    raise ValueError
-                
-                break
 
-            except ValueError:
-                print('!!! You can`t do this move (cell occupied) !!!\n')
 
-        print(f'{enter} \n')
-
+    def board_changing(self, x, y, symb):
         self.matrix[x][y] = symb
 
+
+    def is_free(self, x, y):
+        if self.matrix[x][y] != '*':
+            return False
+        return True
+
+
     def game(self):
-        first_move = self.cross
+        player1 = self.HumanPlayer('+')
+        player2 = self.HumanPlayer('0')
+
+        current = player1                                  
         while True:
-            self.display()
-            self.player_move(first_move)
+            print(self)
+            x, y = current.player_move(self) 
+            self.board_changing(x, y, current.symbol)
             result = self.check_winner()
             if result:
-                self.display()
+                print(self)
                 return result 
             
             if not any('*' in row for row in self.matrix):
-                self.display()
+                print(self)
                 print("Game Over")
                 return 'Loxi'
             
-            first_move = '0' if first_move == '+' else '+'
-            
+            current = player2 if current is player1 else player1   # замість рядка з symb_move наприкінці            
+
     
 if __name__ == '__main__':
 
@@ -135,4 +173,5 @@ if __name__ == '__main__':
     print(f'{'_' * 50}                     \n'
           f'CONGRATULATIONS!!!             \n'
           f'OUR WINNER IS "{test.game()}"!!!')
+
 
