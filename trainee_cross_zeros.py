@@ -173,5 +173,3 @@ if __name__ == '__main__':
     print(f'{'_' * 50}                     \n'
           f'CONGRATULATIONS!!!             \n'
           f'OUR WINNER IS "{test.game()}"!!!')
-
-
